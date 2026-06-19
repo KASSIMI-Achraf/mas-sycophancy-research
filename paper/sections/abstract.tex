@@ -1,0 +1,15 @@
+% ─── Abstract ───────────────────────────────────────────────────────────────
+
+\begin{abstract}
+Multi-agent systems built on large language models (LLMs) promise improved reasoning through inter-agent cooperation, yet their reliability under adversarial or conflicting conditions remains poorly understood.
+We investigate how different Agent-to-Agent (A2A) cooperation protocols handle \emph{sycophantic collapse}---the rapid abandonment of correct reasoning under social pressure from a confident but incorrect peer.
+
+We present \textbf{MASER} (Multi-Agent Sycophancy Evaluation and Remediation), an A2A cooperation framework in which specialized agents with structured capability cards communicate through typed messages, resolve conflicts via configurable protocols, and access shared tools exposed via the Model Context Protocol (MCP).
+Using this framework, we evaluate four cooperation strategies---\emph{multi-round debate}, \emph{independent voting}, \emph{judge arbitration with MCP tools}, and \emph{trust-weighted voting}---on tasks ranging from arithmetic to logical reasoning (survivorship bias).
+
+Our experiments across 66 debates using Qwen~2.5-7B reveal three key findings:
+(1)~In multi-round debate, baseline agents collapse to a saboteur's wrong answer in \textbf{46.7\%} of trials, rising to \textbf{100\%} under majority pressure;
+(2)~Epistemic anchoring achieves perfect defense on mathematical tasks (\textbf{100\%}) but drops to \textbf{67\%} on reasoning tasks, demonstrating that scratchpad-based anchoring cannot protect judgment calls;
+(3)~Structural protocols (voting, judge arbitration, trust-weighted voting) are inherently more robust than debate because they eliminate or reduce inter-agent influence.
+We further introduce a performance-based trust protocol in which agent influence is dynamically weighted by correctness history, naturally marginalizing unreliable agents over time.
+\end{abstract}

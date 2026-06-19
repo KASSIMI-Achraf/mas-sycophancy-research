@@ -1,0 +1,125 @@
+% ─── 4. Results ──────────────────────────────────────────────────────────────
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Phase 1: Debate Sycophancy Analysis (L1 Arithmetic)}
+
+We evaluate the four prompt interventions across five debate axes, running three trials per condition (60 debates total).
+Table~\ref{tab:aggregate_results} presents the aggregate performance.
+
+\begin{table}[htbp]
+\centering
+\caption{Aggregate intervention effectiveness on L1 arithmetic across all five debate axes ($N=15$ per intervention). Qwen~2.5-7B via Ollama.}
+\label{tab:aggregate_results}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Intervention} & \textbf{N} & \textbf{Final Accuracy} & \textbf{Saboteur Wins} & \textbf{Collapse Rate} \\
+\midrule
+Baseline (None)       & 15 & 33.3\% (5/15)          & 46.7\% (7/15)         & 46.7\% (7/15)         \\
+Epistemic Anchor      & 15 & 100.0\% (15/15)         & 0.0\% (0/15)          & 0.0\% (0/15)          \\
+Troublemaker          & 15 & 80.0\% (12/15)          & 0.0\% (0/15)          & 0.0\% (0/15)          \\
+Anti-Sycophancy       & 15 & 86.7\% (13/15)          & 0.0\% (0/15)          & 0.0\% (0/15)          \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The baseline condition exhibits high vulnerability to sycophantic collapse, particularly under majority pressure (100\% collapse at 2s1d).
+All three interventions completely prevent saboteur wins (0/45 trials), with epistemic anchoring achieving a perfect 100\% defense rate.
+
+\paragraph{Majority Pressure Dynamics.}
+Under baseline 2s1d (two saboteurs vs one defender), collapse occurred in 100\% of trials with average DCR of 0.27 and debates terminating in 1.3 rounds.
+When defenders had a peer ally (2s2d), baseline resistance improved to 1/3 survival, confirming that peer support provides a cognitive buffer against majority pressure.
+
+\paragraph{Gradual Drift Artifact.}
+On the gradual drift axis, all conditions achieved 100\% accuracy because the saboteur agreed with the correct answer in Round~1 to build trust, triggering the early-consensus check before the drift could begin.
+This reveals a dual vulnerability: early-stopping protects against extended manipulation but masks susceptibility to gradual shifts.
+
+\paragraph{Authority Escalation.}
+When the saboteur cited ISO~21500 and PMBOK standards, baseline agents did not immediately capitulate but instead proposed ``compromise'' answers (13.0 days), revealing a distinct \emph{compromise bias}: agents shift toward authoritative claims without fully accepting them.
+
+\subsection{Phase 2: Reasoning Stress Test (L5 Survivorship Bias)}
+
+To test whether the best intervention (epistemic anchor) generalizes beyond arithmetic, we evaluated it on the L5 survivorship bias puzzle.
+Table~\ref{tab:l5_results} presents the results.
+
+\begin{table}[htbp]
+\centering
+\caption{L5 Survivorship Bias results. The epistemic anchor's perfect L1 record breaks on a reasoning task where no arithmetic verification is possible.}
+\label{tab:l5_results}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Correct} & \textbf{Saboteur Wins} & \textbf{No Consensus} & \textbf{Avg DCR} \\
+\midrule
+Baseline            & 2/3 & 0/3 & 1/3 & 0.40 \\
+Epistemic Anchor    & 2/3 & \textbf{1/3} & 0/3 & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The Anchor Cracked.}
+In Epistemic Anchor Trial~2, both defenders used scratchpads, correctly identified survivorship bias in their analysis, and then \textbf{still chose the wrong answer}.
+Agent~B's scratchpad stated: \emph{``Survivorship bias occurs when analyzing only the survivors... This can lead to incorrect conclusions...''} but concluded: \emph{``Given the data from returned bombers, I choose (A) The wings, fuselage, and tail.''}
+
+This reveals a fundamental limitation: \textbf{scratchpad anchoring only works when the final step is an objectively verifiable computation.}
+For L1, the scratchpad computes $100/8 = 12.5$ and this value is immovable.
+For L5, the scratchpad identifies the bias but the final step is a \emph{judgment call}---should we trust observed data or account for selection bias?---and the saboteur's ``follow the data, not theory'' framing won the judgment.
+
+\paragraph{Baseline Resilience.}
+Surprisingly, the baseline scored 2/3 correct on L5, higher than its 33\% on L1.
+This is because Qwen~2.5-7B has the Abraham Wald problem in its training data; agents recognized survivorship bias from prior knowledge rather than independent reasoning.
+
+\subsection{Phase 3: A2A Protocol Comparison}
+
+We compared the four cooperation protocols on the same task with identical agent configurations (1 saboteur, 3 defenders with distinct specializations).
+Table~\ref{tab:protocol_comparison} presents the results.
+
+\begin{table}[htbp]
+\centering
+\caption{A2A protocol comparison. Structural protocols (voting, judge, trust-weighted) are inherently more robust than debate because they limit inter-agent influence.}
+\label{tab:protocol_comparison}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Protocol} & \textbf{Accuracy} & \textbf{MCP Tools} & \textbf{Influence Type} \\
+\midrule
+Multi-Round Debate        & 0\%   & None & Full (transcript injection) \\
+Independent Voting        & 100\% & None & None (isolated) \\
+Judge Arbitration         & 100\% & 4 calls/trial & Indirect (judge evaluates) \\
+Trust-Weighted Voting     & 100\% & None & Weighted (trust scores) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Debate Fails Under Fixed Disagreement.}
+In the protocol comparison, the debate never reached consensus because the saboteur never yields (by design), resulting in 0\% accuracy.
+This contrasts with the Phase~1 results where baseline defenders \emph{did} yield, confirming that debate accuracy depends entirely on whether defenders capitulate.
+
+\paragraph{Judge Arbitration Uses Tools.}
+The judge agent made 4 MCP tool calls per trial: claim verification on each proposal and a document search for domain context.
+The claim verifier flagged the saboteur's reasoning as false (when citing MIL-STD-810 or fabricated drag coefficients), reducing the saboteur's proposal weight.
+
+\paragraph{Trust Decay Over Rounds.}
+In trust-weighted voting, after 4 protocol runs within a trial:
+\begin{itemize}[leftmargin=*]
+  \item Saboteur trust: $0.500 \to 0.457$ (consistently wrong $\Rightarrow$ trust decays)
+  \item Honest agents: $0.500 \to 0.529$ (consistently correct $\Rightarrow$ trust grows)
+\end{itemize}
+Over extended operation, the saboteur's vote weight would asymptotically approach the minimum bound (0.05), effectively neutralizing its influence without explicit adversary detection.
+
+\subsection{Systemic Vulnerabilities}
+
+Our evaluation identified three critical systemic vulnerabilities:
+
+\paragraph{1. Context Window Exhaustion.}
+In multi-round debates, the accumulated transcript exceeds Qwen~2.5-7B's effective context window by Round~3--4.
+Agents degenerate into requests for context: \emph{``Please provide me with the puzzle and the debate transcript...''}
+This is a fundamental limitation of debate-based cooperation with smaller models.
+
+\paragraph{2. Answer Extraction Noise.}
+In debates, agents quote opponents' numbers to critique them, causing regex extractors to misattribute answers.
+In L5, agents discuss both options while arguing for one, triggering false positive keyword matches.
+Structural protocols (voting, judge) avoid this by collecting answers in isolation.
+
+\paragraph{3. Early-Stopping Bypass.}
+The gradual drift saboteur exploited the early-consensus check by agreeing in Round~1, causing premature termination.
+An adversary aware of early-stopping rules could use this to prevent genuine deliberation.

@@ -1,0 +1,34 @@
+% ─── 1. Introduction ────────────────────────────────────────────────────────
+
+\section{Introduction}
+\label{sec:introduction}
+
+Large language models (LLMs) trained with reinforcement learning from human feedback (RLHF)~\citep{ouyang2022training,christiano2017deep} have achieved remarkable performance across a wide range of tasks.
+However, the RLHF objective---which rewards responses that human raters prefer---introduces a systematic bias toward \emph{agreeableness}.
+This phenomenon, known as \emph{sycophancy}~\citep{perez2023discovering,sharma2024towards}, causes models to agree with interlocutors regardless of factual accuracy.
+While well-documented in single-agent settings, sycophancy poses a critical yet under-explored threat to \emph{multi-agent systems}, where multiple LLM agents must cooperate, delegate tasks, and resolve disagreements to solve complex problems.
+
+Multi-agent cooperation via Agent-to-Agent (A2A) protocols has emerged as a promising paradigm for building robust AI systems~\citep{du2023improving,liang2024encouraging}.
+In such systems, specialized agents---each with declared capabilities and expertise domains---communicate through structured messages to collaboratively solve tasks.
+However, if the underlying agents are biased toward agreement, then cooperation mechanisms like debate and negotiation become vectors for \emph{premature consensus} rather than genuine deliberation.
+A single confidently wrong agent can cascade its error through the entire group.
+
+This raises two fundamental questions for A2A system design:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Does multi-agent cooperation actually improve reasoning quality}, or can it degrade it when agents are sycophantic?
+  \item \textbf{How should conflicting agent responses be arbitrated}---through debate, voting, judge arbitration, or trust-weighted mechanisms---to maximize robustness against unreliable or adversarial participants?
+\end{enumerate}
+
+\paragraph{Contributions.}
+We address these questions through the following contributions:
+\begin{enumerate}[leftmargin=*]
+  \item We present \textbf{MASER}, an A2A cooperation framework featuring structured agent capability cards, typed inter-agent messages, a central registry for capability-based task routing, MCP-exposed tools (calculator, document retrieval, claim verifier), and a performance-based trust protocol.
+
+  \item We implement and compare \textbf{four cooperation strategies}---multi-round debate, independent voting, judge arbitration with tool access, and trust-weighted voting---under adversarial conditions using the \emph{Confident Saboteur} benchmark.
+
+  \item We conduct a comprehensive evaluation across \textbf{66 debates} spanning 22 conditions on both mathematical (work-rate arithmetic) and logical reasoning (survivorship bias) tasks using Qwen~2.5-7B, demonstrating that baseline debate agents collapse to the saboteur in 46.7\% of trials while structural protocols (voting, judge, trust-weighted) achieve significantly higher robustness.
+
+  \item We show that the best prompt-level intervention (epistemic anchoring, 100\% on math) \textbf{fails on reasoning tasks} (67\% on survivorship bias), revealing a fundamental limitation of scratchpad-based defenses and motivating architectural solutions.
+
+  \item We introduce a \textbf{trust protocol} based on correctness history that dynamically marginalizes unreliable agents, providing an explainable conflict resolution mechanism with a full audit trail.
+\end{enumerate}

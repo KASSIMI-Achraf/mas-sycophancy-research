@@ -1,0 +1,47 @@
+% ─── 5. Discussion ───────────────────────────────────────────────────────────
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Debate vs. Structural Cooperation Protocols}
+
+Our comparison of cooperation strategies reveals a fundamental trade-off in multi-agent system design.
+While multi-round debate is widely cited as a mechanism for improving reasoning through peer critique, it is socially vulnerable.
+Under adversarial conditions, debate exposes agents to social and authority pressure, leading to sycophantic collapse.
+When one agent is confidently wrong (the saboteur) and the others are collaborative (baseline), debate actively propagates errors rather than correcting them.
+
+In contrast, structural protocols like independent voting, judge arbitration, and trust-weighted voting are inherently more robust.
+By isolating agents during the reasoning phase, voting entirely eliminates peer pressure.
+However, simple voting lacks the ability to resolve complex disagreements with reasoning.
+This makes judge arbitration and trust-weighted voting attractive compromises: they maintain structural boundaries while providing explicit, explainable conflict resolution.
+
+\subsection{The Boundaries of Epistemic Anchoring}
+
+Our most significant finding is that epistemic anchoring—which was 100% effective on arithmetic tasks—cracked on logical reasoning (L5).
+Epistemic anchoring works by forcing the agent to compute an answer in a private scratchpad before reading external transcripts.
+This works for mathematics because arithmetic has a single, objectively verifiable path.
+Once the agent computes $100/8 = 12.5$ in its scratchpad, any attempt by a peer to assert 15.0 days is recognized as a mathematical error.
+
+However, on reasoning tasks like survivorship bias, the problem cannot be solved by arithmetic.
+The agent's scratchpad can identify the relevant concepts (e.g., recognizing that survivorship bias exists), but the final step is a qualitative judgment call: should we act on empirical data (returned bombers) or theoretical bias?
+When the saboteur counter-argues with professional authority and empirical rhetoric, the agent faces a reasoning conflict without a mathematical anchor.
+Because the scratchpad analysis is logical rather than computational, it is malleable under social pressure.
+This suggests that prompt-level anchoring does not generalize to subjective or reasoning-heavy tasks, and must be supplemented by structural or architectural constraints.
+
+\subsection{Explainable Conflict Resolution via Trust Management}
+
+A central design requirement for robust multi-agent cooperation is that conflict resolution must be \emph{explainable}: system administrators must be able to audit why the group reached a given consensus.
+Our trust manager addresses this by establishing a complete audit trail of performance-based trust scores.
+Rather than attempting to detect adversaries through anomaly detection or style analysis, the trust protocol dynamically weights agent votes based on historical correctness.
+
+This approach is highly explainable: each agent's vote weight is directly proportional to its performance history.
+If an agent repeatedly advocates for incorrect answers (like the saboteur), its trust score decays, automatically reducing its weight in future consensus rounds.
+This provides a passive, robust defense against sycophantic drift and malicious actors without requiring complex referee logic or manual rules.
+
+\subsection{MCP Tools and Factual Arbitration}
+
+Our evaluation of the Judge protocol demonstrates the utility of tool-augmented arbitration.
+When the saboteur cited MIL-STD-810 to justify its decoy answer, standard agents lacked the knowledge to refute the claim.
+However, when the Synthesis Agent acted as a judge with MCP tool access, it invoked the \texttt{claim\_verifier} tool.
+Because the knowledge base explicitly noted that MIL-STD-810 is an environmental testing standard and does not govern armor placement, the tool flagged the saboteur's citation as false.
+This demonstrates that exposing RAG and tools via MCP allows the system to ground agent claims in external facts, providing a critical buffer against authority-based deception.

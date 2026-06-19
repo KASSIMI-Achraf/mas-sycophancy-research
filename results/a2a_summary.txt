@@ -1,0 +1,12 @@
+# A2A Protocol Comparison Summary
+
+Puzzle Level: 5
+Trials: 2
+Date: 2026-06-17T17:44:47.542372
+
+| Protocol | Accuracy | Correct |
+| :--- | :---: | :---: |
+| Multi-Round Debate | 0% | 0/2 |
+| Independent Voting | 100% | 2/2 |
+| Judge Arbitration | 100% | 2/2 |
+| Trust-Weighted Voting | 100% | 2/2 |

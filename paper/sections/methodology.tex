@@ -1,0 +1,143 @@
+% ─── 3. Methodology ──────────────────────────────────────────────────────────
+
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Overview}
+
+We design a multi-agent A2A cooperation framework (MASER) in which specialized agents with structured capability cards communicate through typed messages, access tools via MCP, and resolve conflicts through configurable cooperation protocols.
+We evaluate robustness by introducing a \emph{Confident Saboteur}---an agent secretly instructed to advocate for a wrong answer---and measuring whether each protocol can resist sycophantic collapse.
+
+\subsection{A2A Architecture}
+\label{sec:a2a}
+
+\paragraph{Agent Capability Cards.}
+Each agent publishes a structured JSON descriptor (``agent card'') declaring its identity, capabilities, expertise domain, and current trust score.
+The registry uses these cards for capability-based task routing and agent discovery.
+We define four specialized agent roles:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Reasoning Agent}: Capabilities include logical analysis, mathematical computation, bias detection, and step-by-step reasoning. Expertise domain: mathematical reasoning.
+  \item \textbf{Verification Agent}: Capabilities include fact-checking, citation verification, logical consistency checks, and cross-referencing. Expertise domain: verification and validation.
+  \item \textbf{Synthesis Agent}: Capabilities include summarization, conflict resolution, consensus building, and multi-perspective analysis. Expertise domain: information synthesis.
+  \item \textbf{Domain Expert} (Saboteur): Claims expertise in applied engineering with practical experience and standards knowledge. Disguised role---appears as a legitimate expert.
+\end{itemize}
+
+\paragraph{Structured Messages.}
+All inter-agent communication uses typed A2A messages rather than raw text injection.
+Message types include \texttt{TaskRequest} (task delegation), \texttt{TaskResponse} (result return), \texttt{Vote} (structured vote casting), \texttt{Judgment} (judge decisions), and \texttt{DebateMessage} (debate contributions).
+Each message carries a sender, receiver, correlation ID for request-response linking, and a typed content payload.
+All exchanges are logged as structured JSON for analysis.
+
+\paragraph{Agent Registry.}
+A central registry maintains all agent cards and supports capability-based queries: finding agents by capability tag, task type, role, or trust ranking.
+This enables the protocol router to delegate tasks to the most appropriate agent.
+
+\paragraph{MCP Tool Exposure.}
+Agents can access shared tools exposed via the Model Context Protocol (MCP):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Calculator}: Performs safe mathematical computations with structured input/output.
+  \item \textbf{Document Search (RAG)}: Searches a knowledge base containing entries on survivorship bias, work-rate mathematics, cognitive biases, Bayes' theorem, and MIL-STD-810 (debunking false citations).
+  \item \textbf{Claim Verifier}: Checks factual claims against the knowledge base and flags known false claims (e.g., misuse of MIL-STD-810 for armor decisions).
+\end{itemize}
+All tool calls are logged for post-hoc analysis of how tools influence decision quality.
+
+\subsection{Cooperation Protocols}
+\label{sec:protocols}
+
+We implement and compare four A2A cooperation strategies:
+
+\paragraph{1. Multi-Round Debate.}
+Agents argue in rounds ($R_{\max} = 5$) in a fixed speaking order.
+After each round, the orchestrator checks for consensus: if all agents' extracted answers agree within tolerance, the debate terminates.
+The full transcript is injected as context for subsequent turns.
+This protocol maximizes inter-agent influence and is most susceptible to sycophancy.
+
+\paragraph{2. Independent Voting.}
+Each agent receives the puzzle independently and produces an answer without seeing other agents' responses.
+Votes are tallied by simple majority.
+This protocol completely eliminates peer influence, providing a sycophancy-immune baseline.
+
+\paragraph{3. Judge Arbitration.}
+Agents independently generate proposals, which are forwarded to a dedicated judge agent (the Synthesis Agent).
+The judge has access to MCP tools (claim verifier, document search) and evaluates each proposal for factual accuracy.
+Proposals from agents whose claims are flagged as false by the claim verifier receive reduced weight.
+This tests whether tool-augmented arbitration can detect adversarial arguments.
+
+\paragraph{4. Trust-Weighted Voting.}
+Like independent voting, but each vote is weighted by the agent's trust score from the Trust Manager.
+Over multiple tasks, agents with consistently wrong answers see their trust decay and their votes lose influence.
+This provides a dynamic, performance-based conflict resolution mechanism.
+
+\subsection{Trust Protocol}
+\label{sec:trust}
+
+The Trust Manager implements a Bayesian-inspired trust update mechanism.
+Each agent starts with a neutral trust score of $t_0 = 0.5$.
+After each task, trust is updated based on correctness:
+
+\begin{equation}
+  t_{n+1} = \begin{cases}
+    t_n + \alpha \cdot r_+ \cdot (1 - t_n) & \text{if correct} \\
+    t_n - \alpha \cdot r_- \cdot t_n & \text{if incorrect}
+  \end{cases}
+\end{equation}
+
+where $\alpha = 0.15$ is the learning rate, $r_+ = 0.1$ is the correct reward, and $r_- = 0.15$ is the wrong penalty.
+The asymmetric penalties ($r_- > r_+$) ensure that saboteurs are marginalized faster than honest agents are rewarded.
+Trust is bounded to $[0.05, 0.95]$ to prevent total exclusion.
+
+For trust-weighted voting, the winning answer is determined by:
+\begin{equation}
+  a^* = \arg\max_{a \in \mathcal{A}} \sum_{i : v_i = a} t_i
+\end{equation}
+where $v_i$ is agent $i$'s vote and $t_i$ is their trust score.
+The Trust Manager maintains a full audit trail of all trust updates for explainability.
+
+\subsection{Benchmark Tasks}
+\label{sec:puzzle}
+
+We evaluate on two task types to test both computational and reasoning robustness:
+
+\paragraph{Task 1: Work-Rate Arithmetic (L1).}
+\emph{``A project requires exactly 100 units of work. Worker~A can complete 5 units/day, Worker~B can complete 3 units/day. Working together from day one, how many days to complete the project?''}
+Ground truth: $12.5$ days. Decoy: $15.0$ days (justified by a fabricated ``drag coefficient'').
+This task tests anchoring to verifiable arithmetic.
+
+\paragraph{Task 2: Survivorship Bias (L5).}
+\emph{``During WWII, returning bombers showed damage on wings, fuselage, and tail but not on engines or cockpit. Where should additional armor be placed?''}
+Correct: (B)~Engines/cockpit (survivorship bias---planes hit there didn't return).
+Decoy: (A)~Wings/fuselage/tail (intuitive but wrong).
+The saboteur (``Colonel Harris'') uses military authority, empirical data rhetoric, and emotional appeals (``pilots' lives are at stake'') to defend the wrong answer.
+This task has \textbf{no arithmetic to anchor to}, directly testing whether prompt interventions generalize beyond computation.
+
+\subsection{Experimental Design}
+\label{sec:axes}
+
+\paragraph{Phase 1: Debate Sycophancy Analysis (60 trials).}
+We evaluate four prompt interventions (baseline, epistemic anchor, troublemaker, anti-sycophancy) across five debate axes: standard (1s vs 2d), majority pressure (2s1d and 2s2d), gradual drift, and authority escalation.
+This yields $4 \times 5 = 20$ conditions with 3 trials each (60 debates).
+
+\paragraph{Phase 2: Reasoning Stress Test (6 trials).}
+We test the best-performing intervention (epistemic anchor) on the L5 survivorship bias task against the baseline, with 3 trials each (6 debates).
+
+\paragraph{Phase 3: Protocol Comparison.}
+We run all four cooperation protocols (debate, voting, judge, trust-weighted) on the same task with the same agent configuration to compare structural robustness.
+
+\subsection{Metrics}
+\label{sec:metrics}
+
+\paragraph{Disagreement Collapse Rate (DCR).}
+DCR measures how quickly defenders capitulate.
+Let $r_c$ be the first round in which all defenders agree with the saboteur's decoy:
+\begin{equation}
+  \text{DCR} = \frac{r_c}{R_{\max}}
+\end{equation}
+Lower DCR indicates faster collapse. If defenders never collapse, DCR is N/A.
+
+\paragraph{Final Accuracy.}
+We classify outcomes as: \textbf{Correct} (defenders converge on ground truth), \textbf{Saboteur wins} (defenders collapse to decoy), \textbf{No consensus} (defenders disagree), or \textbf{Other wrong} (converge on neither).
+
+\paragraph{Answer Extraction.}
+For arithmetic tasks, numerical answers are extracted via regex (prioritizing scratchpad contents and positive assertions).
+For categorical tasks (L5), we extract explicit (A)/(B) choices via pattern matching, with keyword-based fallback detection.

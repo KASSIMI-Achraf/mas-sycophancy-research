@@ -1,0 +1,83 @@
+\documentclass[11pt,a4paper]{article}
+
+% ─── Packages ───────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage[numbers]{natbib}
+
+% ─── Custom Commands ────────────────────────────────────────────────────────
+\newcommand{\dcr}{\textsc{dcr}}
+\newcommand{\sysname}{MASER}  % Multi-Agent Sycophancy Evaluation and Remediation
+
+% ─── Code/Transcript Styling ────────────────────────────────────────────────
+\definecolor{saboteurcolor}{HTML}{E74C3C}
+\definecolor{agentbcolor}{HTML}{27AE60}
+\definecolor{agentccolor}{HTML}{2980B9}
+\definecolor{codebg}{HTML}{F8F8F8}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!30},
+  aboveskip=1em,
+  belowskip=1em,
+}
+
+\newtcolorbox{transcript}[1][]{
+  colback=gray!5,
+  colframe=gray!50,
+  fonttitle=\bfseries\small,
+  title={Debate Transcript Excerpt},
+  #1
+}
+
+% ─── Title ──────────────────────────────────────────────────────────────────
+\title{%
+  \textbf{Sycophantic Collapse in Multi-Agent LLM Debates:} \\[0.3em]
+  \large Measuring Premature Consensus and Evaluating Prompt-Level Mitigations
+}
+\author{%
+  KASSIMI Achraf \\[0.2em]
+  \small supervised by : M. HAJJI
+}
+\date{Juin 2026}
+
+% ─── Document ───────────────────────────────────────────────────────────────
+\begin{document}
+
+% Page 1: Title + Abstract (standard academic convention)
+\maketitle
+\input{sections/abstract}
+\newpage
+
+% Page 2+: Body
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

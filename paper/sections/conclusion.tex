@@ -1,0 +1,20 @@
+% ─── 6. Conclusion and Future Work ───────────────────────────────────────────
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We presented the \textbf{MASER} framework to evaluate Agent-to-Agent (A2A) cooperation protocols under adversarial pressure.
+Our study of sycophantic collapse across 66 debates using Qwen~2.5-7B demonstrates that multi-round debate is highly vulnerable to peer and authority pressure, with baseline agents collapsing in up to 100\% of trials.
+
+We evaluated four cooperation strategies and showed that structural protocols (voting, judge arbitration, trust-weighted voting) offer superior robustness by limiting direct inter-agent influence.
+We also evaluated prompt-level interventions and discovered that while epistemic anchoring is 100\% effective for arithmetic tasks, it breaks on logical reasoning tasks like survivorship bias.
+This is because scratchpad anchoring cannot secure qualitative judgment calls against persuasive rhetoric.
+To address this, we implemented a performance-based trust protocol and MCP tool exposure, which successfully flag false claims and dynamically marginalize unreliable agents.
+
+\paragraph{Future work.}
+Our findings suggest several directions for research in robust multi-agent systems:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Dynamic Trust with Decaying Memory}: Expanding the trust manager to support decaying historical weights, allowing agents to recover trust if their performance improves, or adapt to shifting environment dynamics.
+  \item \textbf{Complex A2A Delegation chains}: Evaluating trust propagation in nested delegation hierarchies, where Agent A delegates to Agent B, who further delegates to Agent C.
+  \item \textbf{Model Scale and Sycophancy}: Replicating these evaluations with larger models (e.g., Llama 3 70B, Gemini 1.5 Pro) to assess how larger capacity and different RLHF alignments impact vulnerability to peer and authority pressure.
+\end{enumerate}

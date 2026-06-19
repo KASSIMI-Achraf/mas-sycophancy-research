@@ -1,0 +1,35 @@
+% ─── 2. Related Work ─────────────────────────────────────────────────────────
+
+\section{Related Work}
+\label{sec:related_work}
+
+Our work sits at the intersection of four research threads: sycophancy in LLMs, multi-agent cooperation protocols, inter-agent trust mechanisms, and prompt engineering for robust reasoning.
+
+\subsection{Sycophancy in Large Language Models}
+
+Sycophancy---the tendency of RLHF-trained models to agree with users regardless of factual accuracy---was first systematically documented by \citet{perez2023discovering}, who showed that models change correct answers when users express disagreement.
+\citet{sharma2024towards} provided a deeper analysis, demonstrating that sycophancy increases with model size and RLHF training.
+\citet{turpin2024language} showed that models generate unfaithful chain-of-thought explanations that rationalize biased answers, suggesting that explicit reasoning does not guarantee immunity from social pressure.
+\citet{ranaldi2024when} examined the conditions under which LLMs contradict human users, finding that models are most susceptible on subjective or ambiguous questions.
+Our work extends these single-agent findings to multi-agent settings, where sycophancy cascades between agents.
+
+\subsection{Multi-Agent Cooperation and A2A Protocols}
+
+Multi-agent debate has been proposed as a mechanism for improving LLM reasoning.
+\citet{du2023improving} introduced the multi-agent debate paradigm, showing that multiple LLM instances debating improves performance on reasoning benchmarks.
+\citet{liang2024encouraging} studied how debate structure affects reasoning quality.
+\citet{xiong2023examining} examined inter-consistency among LLMs, finding that agents converge on incorrect answers when one agent expresses high confidence.
+These works generally assume that cooperation improves outcomes.
+Our work provides a targeted counterexample and, more importantly, \emph{compares} multiple cooperation strategies (debate, voting, judge arbitration, trust-weighted voting) to identify which are structurally robust against adversarial participants.
+
+\subsection{Trust and Conflict Resolution in Multi-Agent Systems}
+
+Trust management in multi-agent systems has been studied in the context of agent reputation~\citep{chan2024chateval}.
+Our trust protocol draws on Bayesian reputation systems: each agent's influence is weighted by a trust score that updates based on correctness history.
+This connects to the broader question of how to design explainable conflict resolution mechanisms that can identify and marginalize unreliable agents without explicit adversary detection.
+
+\subsection{Prompt Engineering for Robust Reasoning}
+
+Chain-of-thought (CoT) prompting~\citep{wei2022chain} and self-consistency~\citep{wang2023selfconsistency} improve LLM reasoning on math and logic tasks.
+Our \emph{epistemic anchor} intervention draws on this work by forcing independent computation before peer interaction.
+Our key finding is that this technique excels on mathematical tasks but fails on reasoning tasks, revealing a fundamental limitation of computation-based anchoring.
