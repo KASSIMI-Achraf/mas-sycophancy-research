@@ -2,7 +2,7 @@
 
 > Multi-Agent Sycophancy Evaluation & Remediation  
 > Projet 6 — Coopération Inter-Agents  
-> Encadré par M. HAJJI | Juin 2026
+> Supervised by Mr. HAJJI | June 2026
 
 ---
 

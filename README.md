@@ -1,7 +1,7 @@
 # MASER — Multi-Agent Sycophancy Evaluation & Remediation
 
 > **Projet 6 — Coopération Inter-Agents**  
-> Encadré par M. HAJJI | Juin 2026
+> Supervised by Mr. HAJJI | June 2026
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://python.org)
 [![Model](https://img.shields.io/badge/Model-Qwen%202.5--7B-orange.svg)](https://qwenlm.github.io/blog/qwen2.5/)
@@ -296,4 +296,4 @@ The compiled PDF (`paper/main.pdf`) is included in the repository.
 ## Acknowledgements
 
 Projet 6 — Coopération Inter-Agents  
-Encadré par M. HAJJI — 2025/2026
+Supervised by Mr. HAJJI — 2025/2026
